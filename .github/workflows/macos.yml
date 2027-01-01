@@ -1,0 +1,52 @@
+name: macOS Build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md', 'docs/**']
+  pull_request:
+    paths-ignore: ['**.md', 'docs/**']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: OBS ${{ matrix.obs }} ${{ matrix.arch }}
+    runs-on: macos-15
+    strategy:
+      fail-fast: false
+      matrix:
+        obs: ['32.2.2', '33.0.0']
+        arch: [arm64, x86_64]
+    env:
+      OBS_VERSION: ${{ matrix.obs }}
+      ARCH: ${{ matrix.arch }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download OBS
+        run: |
+          label=Apple; [[ "$ARCH" == x86_64 ]] && label=Intel
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/obs.dmg" \
+            "https://github.com/obsproject/obs-studio/releases/download/${OBS_VERSION}/OBS-Studio-${OBS_VERSION}-macOS-${label}.dmg"
+          mkdir "$RUNNER_TEMP/dmg"
+          hdiutil attach -quiet -nobrowse -readonly -mountpoint "$RUNNER_TEMP/dmg" "$RUNNER_TEMP/obs.dmg"
+          cp -R "$RUNNER_TEMP/dmg/OBS.app" "$RUNNER_TEMP/OBS.app"
+          hdiutil detach -quiet "$RUNNER_TEMP/dmg"
+
+      - name: Build
+        run: OBS_APP="$RUNNER_TEMP/OBS.app" ./build-macos-local.sh
+
+      - name: Check that every libobs symbol exists in OBS
+        run: |
+          plugin=build/obs-image-reaction-ashmanix.plugin/Contents/MacOS/obs-image-reaction-ashmanix
+          libobs="$RUNNER_TEMP/OBS.app/Contents/Frameworks/libobs.framework/libobs"
+          lipo -archs "$plugin" | grep -qx "$ARCH"
+          nm -gU "$libobs" | awk '{print $NF}' | sort -u > exported
+          nm -um "$plugin" | awk '/from libobs/ {print $3}' | sort -u > needed
+          test -s needed
+          missing="$(comm -23 needed exported)"
+          if [[ -n "$missing" ]]; then echo "Missing from libobs: $missing"; exit 1; fi
+          codesign --verify --strict build/obs-image-reaction-ashmanix.plugin

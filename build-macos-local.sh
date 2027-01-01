@@ -4,6 +4,10 @@
 #
 # Usage: ./build-macos-local.sh [--install]
 #   --install  copy the plugin to ~/Library/Application Support/obs-studio/plugins
+#
+# Environment:
+#   OBS_APP  OBS to build against (default: /Applications/OBS.app)
+#   ARCH     arm64 or x86_64 (default: this Mac's architecture)
 set -euo pipefail
 
 cd "${0:A:h}"
@@ -12,6 +16,7 @@ PLUGIN_NAME="obs-image-reaction-ashmanix"
 PLUGIN_VERSION="1.2.0"
 BUNDLE_ID="com.example.${PLUGIN_NAME}"
 OBS_APP="${OBS_APP:-/Applications/OBS.app}"
+ARCH="${ARCH:-$(uname -m)}"
 LIBOBS_FRAMEWORK="${OBS_APP}/Contents/Frameworks/libobs.framework"
 
 if [[ ! -d "${LIBOBS_FRAMEWORK}" ]]; then
@@ -54,8 +59,8 @@ BUNDLE="build/${PLUGIN_NAME}.plugin"
 rm -rf "${BUNDLE}"
 mkdir -p "${BUNDLE}/Contents/MacOS" "${BUNDLE}/Contents/Resources"
 
-echo "Building ${PLUGIN_NAME} ${PLUGIN_VERSION} for OBS ${OBS_VERSION}..."
-clang -bundle -O2 -Wall -std=gnu17 \
+echo "Building ${PLUGIN_NAME} ${PLUGIN_VERSION} for OBS ${OBS_VERSION} (${ARCH})..."
+clang -bundle -arch "${ARCH}" -O2 -Wall -std=gnu17 \
   -mmacosx-version-min=13.0 \
   -I "${DEPS_DIR}/libobs" -I "${DEPS_DIR}/generated" -I "${SIMDE_DIR}" \
   -F "${OBS_APP}/Contents/Frameworks" -framework libobs \

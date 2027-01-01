@@ -1,19 +1,9 @@
 name: Plugin Build
 
+# Template workflow for OBS 28 on retired runners, kept for the Windows and
+# Linux scripts. macos.yml is the build that is maintained.
 on:
   workflow_dispatch:
-  push:
-    paths-ignore:
-      - '**.md'
-    branches:
-      - main, master
-    tags:
-      - '*'
-  pull_request:
-    paths-ignore:
-      - '**.md'
-    branches:
-      - main, master
 
 env:
   PLUGIN_NAME: 'obs-image-reaction-ashmanix'
