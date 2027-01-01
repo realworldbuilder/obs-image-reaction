@@ -77,7 +77,13 @@ nav a:hover { text-decoration: underline; }
 .file { position: relative; display: inline-flex; align-items: center; justify-self: start; min-height: 44px; padding: 0 16px; border-radius: 10px; background: var(--ink); color: #fff; font-size: 15px; font-weight: 700; cursor: pointer; overflow: hidden; }
 .file:hover { background: #46324f; }
 .file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
-#reset { justify-self: start; min-height: 44px; padding: 0 16px; border: 2px solid var(--ink); border-radius: 10px; background: none; color: var(--ink); font-weight: 700; cursor: pointer; }
+#save { justify-self: start; min-height: 48px; padding: 0 20px; border: 0; border-radius: 10px; background: #a5380a; color: #fff; font-weight: 700; cursor: pointer; }
+#save:hover { background: #86300c; }
+.slots .picks { margin-top: 0; }
+.slots .picks button:hover { background: #f0c75f; }
+.slots .picks button[aria-pressed=true]:hover { background: var(--ink); }
+#note { font-weight: 700; }
+#note:empty { display: none; }
 
 .make { background: #e6d8f2; color: var(--ink); }
 .make .in { display: grid; gap: 20px; }
@@ -176,10 +182,15 @@ footer p { max-width: none; }
 <section class="band slots" id="images"><div class="in">
   <h2>One character, four images</h2>
   <p>Silent and speaking are all you need. Add the two blink images and the eyes close for a moment every few seconds. The outlined image is the one showing right now.</p>
-  <p>Swap in your own to see them react above. They stay in your browser and are never uploaded.</p>
+  <div class="picks" id="sets" role="group" aria-label="Sample characters">
+    <button type="button" data-v="">Night elf</button>
+    <button type="button" data-v="fox-">Fox, made with the prompts below</button>
+  </div>
+  <p>Add your own with the buttons below. The page clears a green background and makes every image the same size. Your images stay in your browser and are never uploaded.</p>
   <div id="grid"></div>
-  <button type="button" id="reset" hidden>Bring back the sample character</button>
-  <p><b>For a clean swap,</b> save every image at the same size with a transparent background, and change only the mouth or the eyes. The <a href="https://github.com/realworldbuilder/obs-image-reaction/blob/main/docs/character-guide.md">character guide</a> walks through making a full set.</p>
+  <p id="note" role="status"></p>
+  <button type="button" id="save" hidden>Download my set for OBS</button>
+  <p><b>For a clean swap,</b> change only the mouth or the eyes between images. The <a href="https://github.com/realworldbuilder/obs-image-reaction/blob/main/docs/character-guide.md">character guide</a> walks through making a full set.</p>
 </div></section>
 
 <section class="band make" id="prompts"><div class="in">
@@ -193,14 +204,14 @@ footer p { max-width: none; }
   <div>
     <span class="lab" id="l-bg">Background</span>
     <div class="picks" id="bg" role="group" aria-labelledby="l-bg">
-      <button type="button" data-v="clear" aria-pressed="true">Transparent</button>
-      <button type="button" data-v="green" aria-pressed="false">Green screen</button>
+      <button type="button" data-v="green" aria-pressed="true">Green screen</button>
+      <button type="button" data-v="clear" aria-pressed="false">Transparent</button>
     </div>
-    <p style="margin-top:8px">Try transparent first. If your AI can't do it, pick green screen, then right-click the source in OBS, open <b>Filters</b> and add <b>Chroma Key</b>.</p>
+    <p style="margin-top:8px">Green is the safe choice, and this page removes it for you. Some AIs draw a fake checkerboard when you ask for transparent.</p>
   </div>
   <div class="steps">
     <div class="wide"><h3>1. Silent</h3><p>Save it as silent.png. Redo this one until you love it, because the rest are copies.</p>
-      <div class="cmd"><code>Draw a streaming avatar of <span id="p-who">a cheerful orange fox in a purple hoodie and big headphones, bold cartoon style</span>. Show the character from the chest up, facing the camera, centered, with the whole head in frame and some space above it. Mouth closed, eyes open, relaxed expression. Nothing covers the mouth or eyes. Square image, 1024 x 1024. <span id="p-bg">Fully transparent background, saved as a PNG with real transparency, not a drawn checkerboard.</span> No text, border or shadow behind the character.</code><button type="button" aria-label="Copy the silent prompt">Copy</button></div></div>
+      <div class="cmd"><code>Draw a streaming avatar of <span id="p-who">a cheerful orange fox in a purple hoodie and big headphones, bold cartoon style</span>. Show the character from the chest up, facing the camera, centered, with the whole head in frame and some space above it. Mouth closed, eyes open, relaxed expression. Nothing covers the mouth or eyes. Square image, 1024 x 1024. <span id="p-bg">Plain, flat, bright green background (#00FF00) with no gradient, and no green anywhere on the character.</span> No text, border or shadow behind the character.</code><button type="button" aria-label="Copy the silent prompt">Copy</button></div></div>
     <div><h3>2. Speaking</h3><p>Attach silent.png. Save the result as speaking.png.</p>
       <div class="cmd"><code>Edit the attached image. Change only the mouth: open it as if the character is talking mid-sentence. Keep everything else exactly the same, including the pose, eyes, colors, lines, background, image size and the position of the character in the frame.</code><button type="button" aria-label="Copy the speaking prompt">Copy</button></div></div>
     <div><h3>3. Silent blink</h3><p>Attach silent.png again. Save the result as silent-blink.png.</p>
@@ -210,7 +221,7 @@ footer p { max-width: none; }
     <div><h3>If the character moved</h3><p>Attach silent.png and the image that doesn't line up.</p>
       <div class="cmd"><code>The second image should line up exactly with the first. Redo the second image using the first as the base. Match its size, framing, pose, outline, colors and background exactly, and carry over only the mouth and eyes from the second image.</code><button type="button" aria-label="Copy the fix prompt">Copy</button></div></div>
   </div>
-  <p><b>Check the set:</b> load your files with the <a href="#images">Use mine buttons</a> above and talk. If the character jumps, use the last prompt.</p>
+  <p><b>Finish the set:</b> add your four files with the <a href="#images">Use mine buttons</a> above and talk to check them. If the character jumps, use the last prompt. Then press <b>Download my set for OBS</b>.</p>
 </div></section>
 
 <section class="band moves"><div class="in">
@@ -277,7 +288,7 @@ const slots = [
   { name: 'Speaking blink', setting: 'Blink image when sound', src: 'speaking-blink.webp' }
 ];
 const samples = slots.map(s => s.src);
-let own = false;
+let own = false, loads = 0;
 
 for (const s of slots) {
   s.big = new Image();
@@ -290,17 +301,28 @@ for (const s of slots) {
     <label class="file">Use mine<input type="file" accept="image/*" aria-label="Use my own image for ${s.name.toLowerCase()}"></label>`;
   s.pic = s.card.querySelector('.pic');
   const input = s.card.querySelector('input');
-  input.addEventListener('change', () => {
-    const file = input.files[0];
+  input.addEventListener('change', async () => {
+    const file = input.files[0], turn = ++loads;
     input.value = '';
     if (!file) return;
-    const url = URL.createObjectURL(file);
+    $('note').textContent = 'Getting your image ready.';
+    let done;
+    try { done = await prepare(file); }
+    catch { $('note').textContent = "That file couldn't be opened as an image. Try a PNG, JPG or WebP."; return; }
+    if (turn !== loads) return;
     if (!own) {
       /* First own image: drop the sample so two characters never mix */
       own = true;
-      slots.forEach((o, i) => setImage(o, i < 2 ? url : ''));
-    } else setImage(s, url);
-    $('reset').hidden = false;
+      for (const o of slots) { o.blob = null; setImage(o, ''); }
+      const other = slots[s === slots[1] ? 0 : 1];
+      if (s !== slots[0] && s !== slots[1]) setImage(slots[1], done.url);
+      setImage(other, done.url);
+      showSet(null);
+    }
+    s.blob = done.blob;
+    setImage(s, done.url);
+    $('note').textContent = done.keyed ? 'Green background removed.' : done.solid ? 'This image has a solid background, so it will show in OBS.' : '';
+    $('save').hidden = false;
   });
   $('grid').append(s.card);
 }
@@ -315,11 +337,102 @@ function setImage(s, src) {
     s.pic.append(im);
   }
 }
-slots.forEach((s, i) => setImage(s, samples[i]));
-$('reset').addEventListener('click', () => {
+function showSet(v) {
+  for (const b of $('sets').children) b.setAttribute('aria-pressed', b.dataset.v === v);
+}
+function useSet(v) {
+  loads++;
   own = false;
-  slots.forEach((s, i) => setImage(s, samples[i]));
-  $('reset').hidden = true;
+  slots.forEach((s, i) => { s.blob = null; setImage(s, v + samples[i]); });
+  showSet(v);
+  $('save').hidden = true;
+  $('note').textContent = '';
+}
+$('sets').addEventListener('click', e => { const b = e.target.closest('button'); if (b) useSet(b.dataset.v); });
+useSet('');
+
+/* Fits an image into a 1024 px square and clears a green screen, if it has one */
+async function prepare(file) {
+  const im = new Image();
+  im.src = URL.createObjectURL(file);
+  await im.decode();
+  const N = 1024, c = document.createElement('canvas');
+  c.width = c.height = N;
+  const g = c.getContext('2d', { willReadFrequently: true });
+  const k = N / Math.max(im.naturalWidth, im.naturalHeight), w = Math.round(im.naturalWidth * k), h = Math.round(im.naturalHeight * k);
+  const left = (N - w) >> 1, top = N - h;
+  g.imageSmoothingQuality = 'high';
+  g.drawImage(im, left, top, w, h);
+  URL.revokeObjectURL(im.src);
+  const px = g.getImageData(0, 0, N, N), d = px.data;
+  const corners = [left + 6, left + w - 7].map(x => { const i = ((top + 6) * N + x) * 4; return [d[i], d[i + 1], d[i + 2], d[i + 3]]; });
+  const green = p => p[1] - Math.max(p[0], p[2]);
+  const keyed = corners.every(p => p[3] > 250 && green(p) > 70);
+  if (keyed) {
+    const bg = corners[0], full = Math.min(...corners.map(green));
+    for (let i = 0; i < d.length; i += 4) {
+      if (!d[i + 3]) continue;
+      const part = (d[i + 1] - Math.max(d[i], d[i + 2])) / full;
+      if (part <= 0.04) continue;
+      const a = Math.max(0, 1 - part * 1.2);
+      if (a > 0) {
+        /* Take the green back out of half-covered edge pixels */
+        for (let n = 0; n < 3; n++) d[i + n] = Math.max(0, Math.min(255, (d[i + n] - (1 - a) * bg[n]) / a));
+        d[i + 1] = Math.min(d[i + 1], Math.max(d[i], d[i + 2]));
+      }
+      d[i + 3] = Math.round(d[i + 3] * a);
+    }
+    g.putImageData(px, 0, 0);
+  }
+  const blob = await new Promise(r => c.toBlob(r, 'image/png'));
+  return { blob, url: URL.createObjectURL(blob), keyed, solid: !keyed && corners.every(p => p[3] > 250) };
+}
+
+/* A plain zip with no compression, since PNG is already compressed */
+const table = Uint32Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xEDB88320 ^ (n >>> 1) : n >>> 1; return n; });
+function zip(files) {
+  const parts = [], index = [];
+  let at = 0;
+  for (const { name, data } of files) {
+    const id = new TextEncoder().encode(name);
+    let crc = -1;
+    for (const b of data) crc = table[(crc ^ b) & 255] ^ (crc >>> 8);
+    crc = (crc ^ -1) >>> 0;
+    const head = (sig, central) => {
+      const v = new DataView(new ArrayBuffer(central ? 46 : 30)), o = central ? 2 : 0;
+      v.setUint32(0, sig, true);
+      if (central) v.setUint16(4, 20, true);
+      v.setUint16(4 + o, 20, true);
+      v.setUint16(12 + o, 0x21, true);
+      v.setUint32(14 + o, crc, true);
+      v.setUint32(18 + o, data.length, true);
+      v.setUint32(22 + o, data.length, true);
+      v.setUint16(26 + o, id.length, true);
+      if (central) v.setUint32(42, at, true);
+      return v.buffer;
+    };
+    index.push(head(0x02014b50, true), id);
+    parts.push(head(0x04034b50, false), id, data);
+    at += 30 + id.length + data.length;
+  }
+  const end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true);
+  end.setUint16(8, files.length, true);
+  end.setUint16(10, files.length, true);
+  end.setUint32(12, index.reduce((n, b) => n + b.byteLength, 0), true);
+  end.setUint32(16, at, true);
+  return new Blob([...parts, ...index, end.buffer], { type: 'application/zip' });
+}
+$('save').addEventListener('click', async () => {
+  const files = [];
+  for (const [i, s] of slots.entries())
+    if (s.blob) files.push({ name: 'my-character/' + samples[i].replace('webp', 'png'), data: new Uint8Array(await s.blob.arrayBuffer()) });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(zip(files));
+  a.download = 'my-character.zip';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  $('note').textContent = `Saved ${files.length} ${files.length === 1 ? 'image' : 'images'}. Unzip the folder somewhere permanent, then choose the files in OBS.`;
 });
 
 /* Movement: index 0 is silent, 1 is speaking */
@@ -454,8 +567,8 @@ const ideas = {
   'Me': 'the person in my attached photo, drawn as a friendly cartoon that still looks like me'
 };
 const backgrounds = {
-  clear: $('p-bg').textContent,
-  green: 'Plain, flat, bright green background (#00FF00) with no gradient, and no green anywhere on the character.'
+  green: $('p-bg').textContent,
+  clear: 'Fully transparent background, saved as a PNG with real transparency, not a drawn checkerboard.'
 };
 function describe() {
   const v = $('who').value.trim().replace(/[.\s]+$/, '');
