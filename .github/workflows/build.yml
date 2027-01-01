@@ -1,4 +1,4 @@
-name: macOS Build
+name: Build
 
 on:
   workflow_dispatch:
@@ -12,8 +12,8 @@ permissions:
   contents: read
 
 jobs:
-  build:
-    name: OBS ${{ matrix.obs }} ${{ matrix.arch }}
+  macos:
+    name: macOS, OBS ${{ matrix.obs }} ${{ matrix.arch }}
     runs-on: macos-15
     strategy:
       fail-fast: false
@@ -60,7 +60,7 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: obs${{ matrix.obs }}-${{ matrix.arch }}
+          name: macos-obs${{ matrix.obs }}-${{ matrix.arch }}
           path: obs-image-reaction-macos-*.zip
           if-no-files-found: error
 
@@ -82,19 +82,81 @@ jobs:
           codesign --verify --strict "$installed"
           lipo -archs "$installed/Contents/MacOS/obs-image-reaction-ashmanix" | grep -qx "$ARCH"
 
+  windows:
+    name: Windows, OBS ${{ matrix.obs }} x64
+    runs-on: windows-2022
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        obs: ['32.0.4', '33.0.0']
+    env:
+      OBS_VERSION: ${{ matrix.obs }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download OBS
+        shell: bash
+        run: |
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/obs.zip" \
+            "https://github.com/obsproject/obs-studio/releases/download/${OBS_VERSION}/OBS-Studio-${OBS_VERSION}-Windows-x64.zip"
+          7z x -y -o"$RUNNER_TEMP/obs" "$RUNNER_TEMP/obs.zip" > /dev/null
+          echo "OBS_DIR=$RUNNER_TEMP\\obs" >> "$GITHUB_ENV"
+
+      - name: Build
+        shell: powershell
+        run: ./build-windows-local.ps1
+
+      - name: Package
+        shell: powershell
+        run: |
+          $major = $env:OBS_VERSION.Split('.')[0]
+          Compress-Archive "build\windows-obs$major\obs-image-reaction-ashmanix" `
+            "obs-image-reaction-windows-obs$major-x64.zip"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-obs${{ matrix.obs }}-x64
+          path: obs-image-reaction-windows-*.zip
+          if-no-files-found: error
+
+      - name: Install the way a user does
+        shell: powershell
+        run: |
+          # Serve this build in place of the published release
+          function Invoke-WebRequest([switch]$UseBasicParsing, $Uri, $OutFile) {
+            Copy-Item (Split-Path -Leaf $Uri) $OutFile
+          }
+          Get-Content -Raw install.ps1 | Invoke-Expression
+          # Installing over an existing version has to work too
+          Get-Content -Raw install.ps1 | Invoke-Expression
+
+      - name: Try it in OBS
+        shell: bash
+        run: |
+          pip install --quiet obsws-python==1.8.0 pillow
+          python .github/tests/windows_obs_test.py "$OBS_DIR" test-output
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-windows-obs${{ matrix.obs }}
+          path: test-output
+
   release:
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: build
+    needs: [macos, windows]
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
       - uses: actions/download-artifact@v4
         with:
+          pattern: '{macos,windows}-*'
           merge-multiple: true
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" obs-image-reaction-macos-*.zip \
+          gh release create "$GITHUB_REF_NAME" obs-image-reaction-*.zip \
             --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --generate-notes

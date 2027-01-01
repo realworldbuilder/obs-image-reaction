@@ -1,7 +1,7 @@
 name: Plugin Build
 
 # Template workflow for OBS 28 on retired runners, kept for the Windows and
-# Linux scripts. macos.yml is the build that is maintained.
+# Linux scripts. build.yml is the build that is maintained.
 on:
   workflow_dispatch:
 
