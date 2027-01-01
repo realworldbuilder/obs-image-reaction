@@ -131,7 +131,10 @@ def run(client):
         "file1_blink": "", "file2_blink": "",
         "effect_1": "vibe", "effect_intensity_1": 20}, True)
     time.sleep(1)
-    frames = [shot(client) for _ in range(5)]
+    frames = []
+    for _ in range(5):  # apart, or they can all be of the same video frame
+        frames.append(shot(client))
+        time.sleep(0.15)
     assert frames[0].size == (plain[0] + 40, plain[1] + 40), "no room for the effect"
     assert any(f.tobytes() != frames[0].tobytes() for f in frames), "effect does not move"
     print("ok: vibe effect moves")
