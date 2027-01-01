@@ -25,9 +25,15 @@ fi
 OBS_VERSION="$(defaults read "${OBS_APP}/Contents/Info.plist" CFBundleShortVersionString)"
 # The plugin has to match the architecture of OBS, which can be the Intel
 # version on an Apple Silicon Mac.
-ARCHS="$(lipo -archs "${OBS_APP}/Contents/MacOS/OBS" 2>/dev/null || uname -m)"
+# Uses file, because lipo is only a stub without the Command Line Tools.
 ARCH="$(uname -m)"
-[[ " ${ARCHS} " == *" ${ARCH} "* ]] || ARCH="${ARCHS%% *}"
+OBS_BINARY="$(file -b "${OBS_APP}/Contents/MacOS/OBS")"
+if [[ "${OBS_BINARY}" != *"${ARCH}"* ]]; then
+  case "${OBS_BINARY}" in
+    *x86_64*) ARCH="x86_64" ;;
+    *arm64*) ARCH="arm64" ;;
+  esac
+fi
 
 WORK_DIR="$(mktemp -d)"
 trap 'rm -rf "${WORK_DIR}"' EXIT
