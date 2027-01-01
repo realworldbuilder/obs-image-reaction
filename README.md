@@ -10,7 +10,7 @@ With [OBS Studio](https://obsproject.com) installed in `/Applications`, run:
 ```shell
 curl -fsSL https://raw.githubusercontent.com/realworldbuilder/obs-image-reaction/main/install.sh | bash
 ```
-This builds the plugin against your installed OBS and installs it for the current user. It needs the Xcode Command Line Tools (`xcode-select --install`).
+This downloads the build that matches your OBS version and installs it for the current user. Ready-made builds cover OBS 32 and 33 on Apple Silicon and Intel. For other versions the plugin is built on your Mac, which needs the Xcode Command Line Tools (`xcode-select --install`).
 
 Then:
 1. Restart OBS.
@@ -19,7 +19,9 @@ Then:
 4. Pick your microphone under **Audio source**.
 5. Adjust **Reaction threshold** until the image only changes when you talk. **Smoothness** reduces flicker.
 
-Run the same command again after an OBS update if the plugin stops loading.
+Run the same command again after updating to a new major version of OBS.
+
+**Making your own character?** The [character guide](docs/character-guide.md) covers how to make matching silent, speaking and blinking images and how to set them up.
 
 ## State Effects
 Each state (silence / sound) can have an optional movement effect, similar to the state effects in veadotube:

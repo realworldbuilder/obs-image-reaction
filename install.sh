@@ -1,26 +1,55 @@
 #!/bin/bash
-# Quick start installer for macOS: builds the plugin against the installed
-# OBS Studio and installs it for the current user.
+# Quick start installer for macOS: installs the plugin for the current user.
 #
 #   curl -fsSL https://raw.githubusercontent.com/realworldbuilder/obs-image-reaction/main/install.sh | bash
+#
+# Downloads the ready-made build for your OBS version and Mac. If there is none,
+# builds the plugin from source, which needs the Xcode Command Line Tools.
 set -euo pipefail
 
-REPO="https://github.com/realworldbuilder/obs-image-reaction.git"
+PLUGIN="obs-image-reaction-ashmanix.plugin"
+REPO="https://github.com/realworldbuilder/obs-image-reaction"
+OBS_APP="${OBS_APP:-/Applications/OBS.app}"
+PLUGINS_DIR="${HOME}/Library/Application Support/obs-studio/plugins"
 
 if [[ "$(uname)" != "Darwin" ]]; then
   echo "This installer is for macOS only. See the README for other platforms." >&2
   exit 1
 fi
 
-if ! xcode-select -p >/dev/null 2>&1; then
-  echo "The Xcode Command Line Tools are required. Install them with:" >&2
-  echo "  xcode-select --install" >&2
+if [[ ! -d "${OBS_APP}" ]]; then
+  echo "OBS Studio was not found at ${OBS_APP}. Install it from https://obsproject.com first." >&2
   exit 1
 fi
+
+OBS_VERSION="$(defaults read "${OBS_APP}/Contents/Info.plist" CFBundleShortVersionString)"
+# The plugin has to match the architecture of OBS, which can be the Intel
+# version on an Apple Silicon Mac.
+ARCHS="$(lipo -archs "${OBS_APP}/Contents/MacOS/OBS" 2>/dev/null || uname -m)"
+ARCH="$(uname -m)"
+[[ " ${ARCHS} " == *" ${ARCH} "* ]] || ARCH="${ARCHS%% *}"
 
 WORK_DIR="$(mktemp -d)"
 trap 'rm -rf "${WORK_DIR}"' EXIT
 
-echo "Downloading obs-image-reaction..."
-git clone --quiet --depth 1 "${REPO}" "${WORK_DIR}/obs-image-reaction"
-"${WORK_DIR}/obs-image-reaction/build-macos-local.sh" --install
+ZIP="obs-image-reaction-macos-obs${OBS_VERSION%%.*}-${ARCH}.zip"
+echo "Found OBS ${OBS_VERSION} (${ARCH}). Downloading the plugin..."
+if curl -fsSL -o "${WORK_DIR}/${ZIP}" "${REPO}/releases/latest/download/${ZIP}" 2>/dev/null; then
+  ditto -x -k "${WORK_DIR}/${ZIP}" "${WORK_DIR}/plugin"
+  codesign --verify "${WORK_DIR}/plugin/${PLUGIN}"
+  mkdir -p "${PLUGINS_DIR}"
+  rm -rf "${PLUGINS_DIR:?}/${PLUGIN}"
+  cp -R "${WORK_DIR}/plugin/${PLUGIN}" "${PLUGINS_DIR}/"
+  echo "Installed. Restart OBS, then add an Image Reaction source."
+  exit 0
+fi
+
+echo "There is no ready-made build for OBS ${OBS_VERSION}, so it will be built on this Mac."
+if ! xcode-select -p >/dev/null 2>&1; then
+  echo "That needs the Xcode Command Line Tools. Install them with the command below, then run this again:" >&2
+  echo "  xcode-select --install" >&2
+  exit 1
+fi
+
+git clone --quiet --depth 1 "${REPO}.git" "${WORK_DIR}/obs-image-reaction"
+OBS_APP="${OBS_APP}" ARCH="${ARCH}" "${WORK_DIR}/obs-image-reaction/build-macos-local.sh" --install
