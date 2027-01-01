@@ -27,7 +27,7 @@ h3 { font-size: 22px; }
 p { margin: 0; max-width: 62ch; }
 a { color: inherit; text-underline-offset: 3px; }
 img { max-width: 100%; display: block; }
-button, input, .file { font: inherit; }
+button, input, textarea, .file { font: inherit; }
 :focus-visible, .file:focus-within { outline: 3px solid var(--orange); outline-offset: 3px; }
 .band { padding: clamp(40px, 6vw, 80px) max(5vw, 16px); }
 .in { max-width: 1180px; margin: 0 auto; }
@@ -79,6 +79,20 @@ nav a:hover { text-decoration: underline; }
 .file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
 #reset { justify-self: start; min-height: 44px; padding: 0 16px; border: 2px solid var(--ink); border-radius: 10px; background: none; color: var(--ink); font-weight: 700; cursor: pointer; }
 
+.make { background: #e6d8f2; color: var(--ink); }
+.make .in { display: grid; gap: 20px; }
+.make label, .make .lab { font-weight: 700; }
+#who { display: block; width: 100%; margin-top: 6px; padding: 12px 14px; border: 2px solid var(--ink); border-radius: 10px; background: #fff; color: var(--ink); font-size: 17px; resize: vertical; }
+.picks { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.picks button { min-height: 44px; padding: 4px 16px; border: 2px solid var(--ink); border-radius: 10px; background: none; color: var(--ink); font-size: 15px; font-weight: 700; cursor: pointer; }
+.picks button:hover { background: #d5c1e6; }
+.picks button[aria-pressed=true] { background: var(--ink); color: #fff; }
+.steps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 40px; margin-top: 8px; }
+.steps .wide { grid-column: 1 / -1; }
+.steps p { margin-top: 4px; }
+.make .cmd { background: var(--ink); color: var(--pale); align-items: flex-start; }
+.make .cmd code { font: inherit; font-size: 16px; }
+
 .moves .in { display: grid; gap: 28px; }
 .three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; }
 .three p { color: var(--soft); margin-top: 6px; }
@@ -102,12 +116,12 @@ footer p { max-width: none; }
   .stage { min-height: 0; width: min(100%, 480px); margin: 0 auto; }
   .panel { margin-bottom: 32px; }
   #grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .three, .get .in { grid-template-columns: minmax(0, 1fr); }
+  .three, .get .in, .steps { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 480px) {
   nav b { flex-basis: 100%; }
   .panel { padding: 16px; }
-  .cmd { flex-direction: column; align-items: stretch; padding: 16px; }
+  .cmd, .make .cmd { flex-direction: column; align-items: stretch; padding: 16px; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 </style>
@@ -117,6 +131,7 @@ footer p { max-width: none; }
 <nav><div class="in">
   <b>OBS Image Reaction</b>
   <a href="#images">Images</a>
+  <a href="#prompts">AI prompts</a>
   <a href="#install">Install</a>
   <a href="https://github.com/realworldbuilder/obs-image-reaction">GitHub</a>
 </div></nav>
@@ -165,6 +180,37 @@ footer p { max-width: none; }
   <div id="grid"></div>
   <button type="button" id="reset" hidden>Bring back the sample character</button>
   <p><b>For a clean swap,</b> save every image at the same size with a transparent background, and change only the mouth or the eyes. The <a href="https://github.com/realworldbuilder/obs-image-reaction/blob/main/docs/character-guide.md">character guide</a> walks through making a full set.</p>
+</div></section>
+
+<section class="band make" id="prompts"><div class="in">
+  <h2>Make your own with AI</h2>
+  <p>Use any AI that can make and edit images. Paste these prompts in order, in one chat, and save each image as you go. Editing one picture is what keeps the set lined up.</p>
+  <div>
+    <label for="who">Describe your character</label>
+    <textarea id="who" rows="3">a cheerful orange fox in a purple hoodie and big headphones, bold cartoon style</textarea>
+    <div class="picks" id="ideas" role="group" aria-label="Example characters"></div>
+  </div>
+  <div>
+    <span class="lab" id="l-bg">Background</span>
+    <div class="picks" id="bg" role="group" aria-labelledby="l-bg">
+      <button type="button" data-v="clear" aria-pressed="true">Transparent</button>
+      <button type="button" data-v="green" aria-pressed="false">Green screen</button>
+    </div>
+    <p style="margin-top:8px">Try transparent first. If your AI can't do it, pick green screen, then right-click the source in OBS, open <b>Filters</b> and add <b>Chroma Key</b>.</p>
+  </div>
+  <div class="steps">
+    <div class="wide"><h3>1. Silent</h3><p>Save it as silent.png. Redo this one until you love it, because the rest are copies.</p>
+      <div class="cmd"><code>Draw a streaming avatar of <span id="p-who">a cheerful orange fox in a purple hoodie and big headphones, bold cartoon style</span>. Show the character from the chest up, facing the camera, centered, with the whole head in frame and some space above it. Mouth closed, eyes open, relaxed expression. Nothing covers the mouth or eyes. Square image, 1024 x 1024. <span id="p-bg">Fully transparent background, saved as a PNG with real transparency, not a drawn checkerboard.</span> No text, border or shadow behind the character.</code><button type="button" aria-label="Copy the silent prompt">Copy</button></div></div>
+    <div><h3>2. Speaking</h3><p>Attach silent.png. Save the result as speaking.png.</p>
+      <div class="cmd"><code>Edit the attached image. Change only the mouth: open it as if the character is talking mid-sentence. Keep everything else exactly the same, including the pose, eyes, colors, lines, background, image size and the position of the character in the frame.</code><button type="button" aria-label="Copy the speaking prompt">Copy</button></div></div>
+    <div><h3>3. Silent blink</h3><p>Attach silent.png again. Save the result as silent-blink.png.</p>
+      <div class="cmd"><code>Edit the attached image. Change only the eyes: close both eyelids naturally, as if caught mid-blink. Keep the mouth closed and everything else exactly the same, including the pose, colors, lines, background, image size and the position of the character in the frame.</code><button type="button" aria-label="Copy the silent blink prompt">Copy</button></div></div>
+    <div><h3>4. Speaking blink</h3><p>Attach speaking.png. Save the result as speaking-blink.png.</p>
+      <div class="cmd"><code>Edit the attached image. Change only the eyes: close both eyelids naturally, as if caught mid-blink. Keep the mouth open and everything else exactly the same, including the pose, colors, lines, background, image size and the position of the character in the frame.</code><button type="button" aria-label="Copy the speaking blink prompt">Copy</button></div></div>
+    <div><h3>If the character moved</h3><p>Attach silent.png and the image that doesn't line up.</p>
+      <div class="cmd"><code>The second image should line up exactly with the first. Redo the second image using the first as the base. Match its size, framing, pose, outline, colors and background exactly, and carry over only the mouth and eyes from the second image.</code><button type="button" aria-label="Copy the fix prompt">Copy</button></div></div>
+  </div>
+  <p><b>Check the set:</b> load your files with the <a href="#images">Use mine buttons</a> above and talk. If the character jumps, use the last prompt.</p>
 </div></section>
 
 <section class="band moves"><div class="in">
@@ -398,6 +444,39 @@ function frame(ms) {
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
+
+/* Prompt builder: the page already holds a complete example without this */
+const ideas = {
+  'Fox': $('who').value,
+  'Wizard owl': 'a grumpy owl wizard with a tall star-covered hat, thick-outline sticker style',
+  'Robot': 'a friendly retro robot with a square head, two round glowing eyes and a mouth panel, clean 3D toy style',
+  'Space captain': 'a confident space captain with silver hair and a worn flight jacket, anime style',
+  'Me': 'the person in my attached photo, drawn as a friendly cartoon that still looks like me'
+};
+const backgrounds = {
+  clear: $('p-bg').textContent,
+  green: 'Plain, flat, bright green background (#00FF00) with no gradient, and no green anywhere on the character.'
+};
+function describe() {
+  const v = $('who').value.trim().replace(/[.\s]+$/, '');
+  $('p-who').textContent = v || '[describe your character]';
+  for (const b of $('ideas').children) b.setAttribute('aria-pressed', ideas[b.textContent] === $('who').value);
+}
+for (const name in ideas) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.textContent = name;
+  b.addEventListener('click', () => { $('who').value = ideas[name]; describe(); });
+  $('ideas').append(b);
+}
+$('who').addEventListener('input', describe);
+describe();
+$('bg').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  $('p-bg').textContent = backgrounds[b.dataset.v];
+  for (const o of $('bg').children) o.setAttribute('aria-pressed', o === b);
+});
 
 for (const box of document.querySelectorAll('.cmd')) {
   const code = box.querySelector('code'), b = box.querySelector('button');
