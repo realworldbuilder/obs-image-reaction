@@ -184,7 +184,7 @@ footer p { max-width: none; }
   <p>Silent and speaking are all you need. Add the two blink images and the eyes close for a moment every few seconds. The outlined image is the one showing right now.</p>
   <div class="picks" id="sets" role="group" aria-label="Sample characters">
     <button type="button" data-v="">Night elf</button>
-    <button type="button" data-v="fox-">Fox, made with the prompts below</button>
+    <button type="button" data-v="belladonna-">Belladonna, made with the prompts below</button>
   </div>
   <p>Add your own with the buttons below. The page clears a green background and makes every image the same size. Your images stay in your browser and are never uploaded.</p>
   <div id="grid"></div>
@@ -198,7 +198,7 @@ footer p { max-width: none; }
   <p>Use any AI that can make and edit images. Paste these prompts in order, in one chat, and save each image as you go. Editing one picture is what keeps the set lined up.</p>
   <div>
     <label for="who">Describe your character</label>
-    <textarea id="who" rows="3">a cheerful orange fox in a purple hoodie and big headphones, bold cartoon style</textarea>
+    <textarea id="who" rows="3">a grumpy gnome warlock woman with a large head, messy silver-white shoulder-length hair, small round ears, big brown eyes with dark smoky makeup, angry slanted eyebrows and a magenta robe with a dark red front panel, hand-painted fantasy game style with bold outlines</textarea>
     <div class="picks" id="ideas" role="group" aria-label="Example characters"></div>
   </div>
   <div>
@@ -211,7 +211,7 @@ footer p { max-width: none; }
   </div>
   <div class="steps">
     <div class="wide"><h3>1. Silent</h3><p>Save it as silent.png. Redo this one until you love it, because the rest are copies.</p>
-      <div class="cmd"><code>Draw a streaming avatar of <span id="p-who">a cheerful orange fox in a purple hoodie and big headphones, bold cartoon style</span>. Show the character from the chest up, facing the camera, centered, with the whole head in frame and some space above it. Mouth closed, eyes open, relaxed expression. Nothing covers the mouth or eyes. Square image, 1024 x 1024. <span id="p-bg">Plain, flat, bright green background (#00FF00) with no gradient, and no green anywhere on the character.</span> No text, border or shadow behind the character.</code><button type="button" aria-label="Copy the silent prompt">Copy</button></div></div>
+      <div class="cmd"><code>Draw a streaming avatar of <span id="p-who">a grumpy gnome warlock woman with a large head, messy silver-white shoulder-length hair, small round ears, big brown eyes with dark smoky makeup, angry slanted eyebrows and a magenta robe with a dark red front panel, hand-painted fantasy game style with bold outlines</span>. Show the character from the chest up, facing the camera, centered, with the whole head in frame and some space above it. Mouth closed, eyes open, relaxed expression. Nothing covers the mouth or eyes. Square image, 1024 x 1024. <span id="p-bg">Plain, flat, bright green background (#00FF00) with no gradient, and no green anywhere on the character.</span> No text, border or shadow behind the character.</code><button type="button" aria-label="Copy the silent prompt">Copy</button></div></div>
     <div><h3>2. Speaking</h3><p>Attach silent.png. Save the result as speaking.png.</p>
       <div class="cmd"><code>Edit the attached image. Change only the mouth: open it as if the character is talking mid-sentence. Keep everything else exactly the same, including the pose, eyes, colors, lines, background, image size and the position of the character in the frame.</code><button type="button" aria-label="Copy the speaking prompt">Copy</button></div></div>
     <div><h3>3. Silent blink</h3><p>Attach silent.png again. Save the result as silent-blink.png.</p>
@@ -560,7 +560,8 @@ requestAnimationFrame(frame);
 
 /* Prompt builder: the page already holds a complete example without this */
 const ideas = {
-  'Fox': $('who').value,
+  'Gnome warlock': $('who').value,
+  'Fox': 'a cheerful orange fox in a purple hoodie and big headphones, bold cartoon style',
   'Wizard owl': 'a grumpy owl wizard with a tall star-covered hat, thick-outline sticker style',
   'Robot': 'a friendly retro robot with a square head, two round glowing eyes and a mouth panel, clean 3D toy style',
   'Space captain': 'a confident space captain with silver hair and a worn flight jacket, anime style',
