@@ -13,6 +13,23 @@
 #include <media-io/audio-math.h>
 #include <math.h>
 
+/* OBS 33 replaced gs_image_file3_* with gs_image_file_ex_* and flattened the
+ * struct. Map the new names to the old API when building for older versions;
+ * IMAGE() gives access to the fields that used to be nested. */
+#if LIBOBS_API_MAJOR_VER >= 33
+#define IMAGE(img) (img)
+#define IMAGE_MEM_USAGE(img) ((img)->mem_usage)
+#else
+typedef gs_image_file3_t gs_image_file_ex_t;
+#define gs_image_file_ex_init gs_image_file3_init
+#define gs_image_file_ex_free gs_image_file3_free
+#define gs_image_file_ex_init_texture gs_image_file3_init_texture
+#define gs_image_file_ex_tick gs_image_file3_tick
+#define gs_image_file_ex_update_texture gs_image_file3_update_texture
+#define IMAGE(img) (&(img)->image2.image)
+#define IMAGE_MEM_USAGE(img) ((img)->image2.mem_usage)
+#endif
+
 #define blog(log_level, format, ...)                             \
 	blog(log_level, "[image_reaction_source: '%s'] " format, \
 	     obs_source_get_name(context->source), ##__VA_ARGS__)
@@ -117,7 +134,7 @@ static void image_reaction_source_load(struct image_reaction_source *context)
 			gs_image_file_ex_init_texture(img);
 			obs_leave_graphics();
 
-			if (!img->loaded)
+			if (!IMAGE(img)->loaded)
 				warn("failed to load texture '%s'", file);
 		}
 	}
@@ -359,7 +376,7 @@ static uint32_t image_reaction_source_getwidth(void *data)
 	struct image_reaction_source *context = data;
 	uint32_t cx = 0;
 	for (int i = 0; i < IMAGE_COUNT; i++)
-		cx = MAX(cx, context->images[i].cx);
+		cx = MAX(cx, IMAGE(&context->images[i])->cx);
 	return cx ? cx + context->padding * 2 : 0;
 }
 
@@ -368,7 +385,7 @@ static uint32_t image_reaction_source_getheight(void *data)
 	struct image_reaction_source *context = data;
 	uint32_t cy = 0;
 	for (int i = 0; i < IMAGE_COUNT; i++)
-		cy = MAX(cy, context->images[i].cy);
+		cy = MAX(cy, IMAGE(&context->images[i])->cy);
 	return cy ? cy + context->padding * 2 : 0;
 }
 
@@ -384,21 +401,21 @@ static void image_reaction_source_render(void *data, gs_effect_t *effect)
 	/* Use the blink image if there is one for the current state */
 	int index = context->loud ? 1 : 0;
 	if (context->blinking &&
-	    context->images[index + 2].texture)
+	    IMAGE(&context->images[index + 2])->texture)
 		index += 2;
 
 	gs_image_file_ex_t *img = &context->images[index];
-	if (img->texture) {
+	if (IMAGE(img)->texture) {
 		gs_eparam_t *const param =
 			gs_effect_get_param_by_name(effect, "image");
-		gs_effect_set_texture_srgb(param, img->texture);
+		gs_effect_set_texture_srgb(param, IMAGE(img)->texture);
 
 		gs_matrix_push();
 		gs_matrix_translate3f((float)context->padding + context->offset_x,
 				      (float)context->padding + context->offset_y,
 				      0.0f);
-		gs_draw_sprite(img->texture, 0,
-			       img->cx, img->cy);
+		gs_draw_sprite(IMAGE(img)->texture, 0,
+			       IMAGE(img)->cx, IMAGE(img)->cy);
 		gs_matrix_pop();
 	}
 	//context->loud = false;
@@ -519,8 +536,7 @@ static void image_reaction_tick(void *data, float seconds)
 	if (obs_source_active(context->source)) {
 		if (!context->active) {
 			for (int i = 0; i < IMAGE_COUNT; i++) {
-				if (context->images[i]
-					    .is_animated_gif)
+				if (IMAGE(&context->images[i])->is_animated_gif)
 					context->last_time = frame_time;
 			}
 			context->active = true;
@@ -530,10 +546,10 @@ static void image_reaction_tick(void *data, float seconds)
 		if (context->active) {
 			for (int i = 0; i < IMAGE_COUNT; i++) {
 				gs_image_file_ex_t *img = &context->images[i];
-				if (img->is_animated_gif) {
-					img->cur_frame = 0;
-					img->cur_loop = 0;
-					img->cur_time = 0;
+				if (IMAGE(img)->is_animated_gif) {
+					IMAGE(img)->cur_frame = 0;
+					IMAGE(img)->cur_loop = 0;
+					IMAGE(img)->cur_time = 0;
 
 					obs_enter_graphics();
 					gs_image_file_ex_update_texture(img);
@@ -550,11 +566,11 @@ static void image_reaction_tick(void *data, float seconds)
 		bool animReset = i % 2 == 0 ? context->animReset1
 					    : context->animReset2;
 
-		if (context->last_time && img->is_animated_gif) {
+		if (context->last_time && IMAGE(img)->is_animated_gif) {
 			if (animReset && context->animResetTrigger) {
-				img->cur_frame = 0;
-				img->cur_loop = 0;
-				img->cur_time = 0;
+				IMAGE(img)->cur_frame = 0;
+				IMAGE(img)->cur_loop = 0;
+				IMAGE(img)->cur_time = 0;
 
 				obs_enter_graphics();
 				gs_image_file_ex_update_texture(img);
@@ -759,7 +775,7 @@ uint64_t image_reaction_source_get_memory_usage(void *data)
 	struct image_reaction_source *s = data;
 	uint64_t mem_usage = 0;
 	for (int i = 0; i < IMAGE_COUNT; i++)
-		mem_usage += s->images[i].mem_usage;
+		mem_usage += IMAGE_MEM_USAGE(&s->images[i]);
 	return mem_usage;
 }
 
