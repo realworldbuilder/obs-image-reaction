@@ -1,6 +1,6 @@
 # Setting up your character
 
-Image Reaction shows one picture while you are quiet and another while you talk. It can also swap in a blink picture every few seconds. This guide covers making the pictures, then setting them up in OBS. [Install the plugin](https://github.com/realworldbuilder/obs-image-reaction#quick-start-macos) first.
+Image Reaction shows one picture while you are quiet and another while you talk. It can also swap in a blink picture every few seconds. This guide covers making the pictures, then setting them up in OBS. Install the plugin first, on [Mac](https://github.com/realworldbuilder/obs-image-reaction#quick-start-macos) or [Windows](https://github.com/realworldbuilder/obs-image-reaction#quick-start-windows).
 
 ## The pictures you need
 

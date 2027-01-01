@@ -7,6 +7,7 @@ Needs: obsws-python, pillow
 import base64
 import io
 import json
+import logging
 import math
 import os
 import struct
@@ -24,7 +25,7 @@ OUT = Path(sys.argv[2]).resolve()
 DOCS = Path(__file__).resolve().parents[2] / "docs"
 CONFIG = Path(os.environ["APPDATA"]) / "obs-studio"
 STATES = ["silent", "speaking", "silent-blink", "speaking-blink"]
-SIZE = (320, 180)
+SIZE = (320, 320)
 
 
 def write_config():
@@ -49,7 +50,7 @@ def write_tone(path):
             for i in range(48000)))
 
 
-def connect():
+def connect(process):
     for _ in range(40):
         try:
             client = obsws_python.ReqClient(host="127.0.0.1", port=4455, timeout=10)
@@ -57,13 +58,20 @@ def connect():
             return client
         except Exception as error:
             last = error
+            assert process.poll() is None, "OBS closed while starting"
             time.sleep(1)
     raise RuntimeError(f"OBS did not answer: {last}")
 
 
+def flatten(image):
+    """Ignores the colors that transparent pixels can hide."""
+    image = image.convert("RGBA")
+    return Image.alpha_composite(Image.new("RGBA", image.size, "gray"), image).convert("RGB")
+
+
 def shot(client):
     data = client.get_source_screenshot("Avatar", "png", None, None, -1).image_data
-    return Image.open(io.BytesIO(base64.b64decode(data.split(",", 1)[1]))).convert("RGB")
+    return flatten(Image.open(io.BytesIO(base64.b64decode(data.split(",", 1)[1]))))
 
 
 def difference(a, b):
@@ -85,16 +93,17 @@ def wait_for(client, references, expected, seconds=10):
         image = shot(client)
         state = state_of(image, references)
         seen.add(state)
+        difference_now = difference(image, references[state])
         if state == expected:
             image.save(OUT / f"{expected}.png")
-            print(f"ok: {expected}")
+            print(f"ok: {expected} (difference {difference_now:.2f})")
             return
         time.sleep(0.1)
     raise AssertionError(f"never showed {expected}, only {seen}")
 
 
 def run(client):
-    references = {s: Image.open(DOCS / f"{s}.webp").convert("RGB") for s in STATES}
+    references = {s: flatten(Image.open(DOCS / f"{s}.webp")) for s in STATES}
     tone = OUT / "tone.wav"
     write_tone(tone)
 
@@ -142,11 +151,12 @@ def run(client):
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     write_config()
+    logging.disable()  # obsws logs every attempt while OBS is starting
     process = subprocess.Popen(
         [str(OBS), "--disable-updater", "--multi", "--disable-missing-files-check"],
         cwd=OBS.parent)
     try:
-        run(connect())
+        run(connect(process))
         assert process.poll() is None, "OBS crashed"
     except BaseException:
         try:
