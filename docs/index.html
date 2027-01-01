@@ -85,8 +85,8 @@ nav a:hover { text-decoration: underline; }
 
 .get { background: var(--teal); }
 .get .in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px 56px; }
-.get h2, .cmd { grid-column: 1 / -1; }
-.cmd { display: flex; gap: 12px; align-items: center; background: #06363b; border-radius: 12px; padding: 14px 14px 14px 20px; }
+.get h2 { grid-column: 1 / -1; }
+.cmd { margin-top: 12px; display: flex; gap: 12px; align-items: center; background: #06363b; border-radius: 12px; padding: 14px 14px 14px 20px; }
 .cmd code { flex: 1; font: 15px/1.5 ui-monospace, Menlo, Consolas, monospace; overflow-wrap: anywhere; }
 .cmd button { flex: none; min-height: 44px; min-width: 84px; border: 0; border-radius: 8px; background: var(--moon); color: var(--ink); font-weight: 700; cursor: pointer; }
 .get ol { margin: 10px 0 0; padding-left: 22px; }
@@ -178,28 +178,40 @@ footer p { max-width: none; }
 </div></section>
 
 <section class="band get" id="install"><div class="in">
-  <h2>Install it on your Mac</h2>
-  <div class="cmd">
-    <code id="cmd">curl -fsSL https://raw.githubusercontent.com/realworldbuilder/obs-image-reaction/main/install.sh | bash</code>
-    <button type="button" id="copy">Copy</button>
+  <h2>Install it on Mac or Windows</h2>
+  <div>
+    <h3>Mac</h3>
+    <p>With OBS Studio in your Applications folder, open Terminal and run:</p>
+    <div class="cmd">
+      <code>curl -fsSL https://raw.githubusercontent.com/realworldbuilder/obs-image-reaction/main/install.sh | bash</code>
+      <button type="button" aria-label="Copy the Mac command">Copy</button>
+    </div>
+    <p>It downloads a ready-made plugin for OBS 32 or 33, on Apple Silicon and Intel. On other OBS versions it builds the plugin for you, which needs Apple's command line tools. Get them by running <code>xcode-select --install</code>.</p>
   </div>
   <div>
-    <h3>Before you run it</h3>
-    <p>Put OBS Studio in your Applications folder, then paste the command into Terminal. It downloads a ready-made plugin for OBS 32 or 33, on Apple Silicon and Intel Macs.</p>
-    <p>On other OBS versions it builds the plugin for you, which needs Apple's command line tools. Get them by running <code>xcode-select --install</code>.</p>
-    <p>If the plugin stops loading after an OBS update, run the command again.</p>
-    <p>Blinking and movement have only been tested on Mac. For Windows and Linux, the <a href="https://github.com/ashmanix/obs-image-reaction/releases">original plugin</a> swaps between silent and speaking images.</p>
+    <h3>Windows</h3>
+    <p>With OBS 32 or 33 installed, close OBS, open PowerShell from the Start menu and run:</p>
+    <div class="cmd">
+      <code>irm https://raw.githubusercontent.com/realworldbuilder/obs-image-reaction/main/install.ps1 | iex</code>
+      <button type="button" aria-label="Copy the Windows command">Copy</button>
+    </div>
+    <p>You don't need administrator rights. The ARM version of OBS isn't supported. The Windows version is new and has only had automated tests so far, so expect a rough edge or two.</p>
   </div>
   <div>
     <h3>Then, in OBS</h3>
     <ol>
-      <li>Restart OBS.</li>
+      <li>Start OBS, or restart it if it was open.</li>
       <li>Under <b>Sources</b>, click <b>+</b> and add <b>Image Reaction</b>.</li>
       <li>Choose <b>Image when silence</b> and <b>Image when sound</b>.</li>
       <li>Choose the two <b>Blink image</b> files if you have them.</li>
       <li>Pick your microphone under <b>Audio source</b>.</li>
       <li>Move <b>Reaction threshold</b> until the image changes only when you talk.</li>
     </ol>
+  </div>
+  <div>
+    <h3>Good to know</h3>
+    <p>Run the install command again after updating to a new major version of OBS.</p>
+    <p>There is no Linux version with blinking and movement. The <a href="https://github.com/ashmanix/obs-image-reaction/releases">original plugin</a> swaps between silent and speaking images there.</p>
   </div>
 </div></section>
 </main>
@@ -387,13 +399,16 @@ function frame(ms) {
 }
 requestAnimationFrame(frame);
 
-$('copy').addEventListener('click', async () => {
-  try {
-    await navigator.clipboard.writeText($('cmd').textContent);
-    $('copy').textContent = 'Copied';
-  } catch { getSelection().selectAllChildren($('cmd')); $('copy').textContent = 'Selected'; }
-  setTimeout(() => { $('copy').textContent = 'Copy'; }, 1500);
-});
+for (const box of document.querySelectorAll('.cmd')) {
+  const code = box.querySelector('code'), b = box.querySelector('button');
+  b.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(code.textContent);
+      b.textContent = 'Copied';
+    } catch { getSelection().selectAllChildren(code); b.textContent = 'Selected'; }
+    setTimeout(() => { b.textContent = 'Copy'; }, 1500);
+  });
+}
 }
 </script>
 </body>
