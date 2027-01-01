@@ -205,7 +205,7 @@ footer p { max-width: none; }
       <li>Choose <b>Image when silence</b> and <b>Image when sound</b>.</li>
       <li>Choose the two <b>Blink image</b> files if you have them.</li>
       <li>Pick your microphone under <b>Audio source</b>.</li>
-      <li>Move <b>Reaction threshold</b> until the image changes only when you talk.</li>
+      <li>Move <b>Reaction threshold</b> until the image changes only when you talk. Lower it if your mic is quiet.</li>
     </ol>
   </div>
   <div>
@@ -324,7 +324,7 @@ async function setSource(v) {
     samplesBuf = new Float32Array(1024);
     ctx.createMediaStreamSource(s).connect(analyser);
     await ctx.resume();
-    if (mine === request) say('Listening. Your voice stays in this browser.');
+    if (mine === request) say('Listening, only in this browser. No reaction? Drag the white handle left.');
   } catch (e) {
     if (mine !== request) return;
     stopMic();
