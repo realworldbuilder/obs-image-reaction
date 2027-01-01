@@ -343,7 +343,7 @@ function showSet(v) {
 function useSet(v) {
   loads++;
   own = false;
-  slots.forEach((s, i) => { s.blob = null; setImage(s, v + samples[i]); });
+  slots.forEach((s, i) => { s.blob = null; setImage(s, v + samples[i] + (v ? '?2' : '')); });
   showSet(v);
   $('save').hidden = true;
   $('note').textContent = '';
