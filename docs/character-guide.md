@@ -11,6 +11,10 @@ Image Reaction shows one picture while you are quiet and another while you talk.
 | Silent, blinking | closed | closed | Blink image when silence | Optional |
 | Speaking, blinking | open | closed | Blink image when sound | Optional |
 
+| Silent | Speaking | Silent, blinking | Speaking, blinking |
+| :---: | :---: | :---: | :---: |
+| <img src="silent.webp" width="180" alt="Mouth closed, eyes open"> | <img src="speaking.webp" width="180" alt="Mouth open, eyes open"> | <img src="silent-blink.webp" width="180" alt="Mouth closed, eyes closed"> | <img src="speaking-blink.webp" width="180" alt="Mouth open, eyes closed"> |
+
 Two pictures are enough to start. A status without a blink picture doesn't blink.
 
 ## Making a matching set
