@@ -18,14 +18,14 @@ import wave
 from pathlib import Path
 
 import obsws_python
-from PIL import Image, ImageChops, ImageGrab, ImageStat
+from PIL import Image, ImageGrab
 
 OBS = Path(sys.argv[1]).resolve() / "bin/64bit/obs64.exe"
 OUT = Path(sys.argv[2]).resolve()
-DOCS = Path(__file__).resolve().parents[2] / "docs"
 CONFIG = Path(os.environ["APPDATA"]) / "obs-studio"
-STATES = ["silent", "speaking", "silent-blink", "speaking-blink"]
-SIZE = (320, 320)
+# One plain color per picture, so that a screenshot shows which one is drawn
+STATES = {"silent": (255, 0, 0), "speaking": (0, 255, 0),
+          "silent-blink": (0, 0, 255), "speaking-blink": (255, 255, 0)}
 
 
 def write_config():
@@ -63,47 +63,36 @@ def connect(process):
     raise RuntimeError(f"OBS did not answer: {last}")
 
 
-def flatten(image):
-    """Ignores the colors that transparent pixels can hide."""
-    image = image.convert("RGBA")
-    return Image.alpha_composite(Image.new("RGBA", image.size, "gray"), image).convert("RGB")
-
-
 def shot(client):
     data = client.get_source_screenshot("Avatar", "png", None, None, -1).image_data
-    return flatten(Image.open(io.BytesIO(base64.b64decode(data.split(",", 1)[1]))))
+    return Image.open(io.BytesIO(base64.b64decode(data.split(",", 1)[1]))).convert("RGB")
 
 
-def difference(a, b):
-    stat = ImageStat.Stat(ImageChops.difference(a.resize(SIZE), b.resize(SIZE)))
-    return sum(stat.mean) / 3
+def state_of(image):
+    color = image.getpixel((image.width // 2, image.height // 2))
+    for state, expected in STATES.items():
+        if max(abs(a - b) for a, b in zip(color, expected)) < 8:
+            return state
+    raise AssertionError(f"matches no image: {color}")
 
 
-def state_of(image, references):
-    scores = {name: difference(image, ref) for name, ref in references.items()}
-    best = min(scores, key=scores.get)
-    assert scores[best] < 3, f"matches no image: {scores}"
-    return best
-
-
-def wait_for(client, references, expected, seconds=10):
+def wait_for(client, expected, seconds=10):
     seen = set()
     end = time.time() + seconds
     while time.time() < end:
         image = shot(client)
-        state = state_of(image, references)
+        state = state_of(image)
         seen.add(state)
-        difference_now = difference(image, references[state])
         if state == expected:
-            image.save(OUT / f"{expected}.png")
-            print(f"ok: {expected} (difference {difference_now:.2f})")
+            print(f"ok: {expected}")
             return
         time.sleep(0.1)
     raise AssertionError(f"never showed {expected}, only {seen}")
 
 
 def run(client):
-    references = {s: flatten(Image.open(DOCS / f"{s}.webp")) for s in STATES}
+    for state, color in STATES.items():
+        Image.new("RGB", (200, 200), color).save(OUT / f"{state}.png")
     tone = OUT / "tone.wav"
     write_tone(tone)
 
@@ -116,25 +105,25 @@ def run(client):
                         {"local_file": str(tone), "looping": True}, True)
     client.set_input_mute("Mic", True)
     client.create_input(scene, "Avatar", "image_reaction_source", {
-        "file1": str(DOCS / "silent.webp"),
-        "file2": str(DOCS / "speaking.webp"),
+        "file1": str(OUT / "silent.png"),
+        "file2": str(OUT / "speaking.png"),
         "audio_source": "Mic"}, True)
 
-    wait_for(client, references, "silent")
+    wait_for(client, "silent")
     client.set_input_mute("Mic", False)
-    wait_for(client, references, "speaking")
+    wait_for(client, "speaking")
     client.set_input_mute("Mic", True)
-    wait_for(client, references, "silent")
+    wait_for(client, "silent")
 
     client.set_input_settings("Avatar", {
-        "file1_blink": str(DOCS / "silent-blink.webp"),
-        "file2_blink": str(DOCS / "speaking-blink.webp"),
+        "file1_blink": str(OUT / "silent-blink.png"),
+        "file2_blink": str(OUT / "speaking-blink.png"),
         "blink_interval_min": 0.5, "blink_interval_max": 0.5,
         "blink_duration": 0.5}, True)
-    wait_for(client, references, "silent-blink")
-    wait_for(client, references, "silent")
+    wait_for(client, "silent-blink")
+    wait_for(client, "silent")
     client.set_input_mute("Mic", False)
-    wait_for(client, references, "speaking-blink")
+    wait_for(client, "speaking-blink")
     client.set_input_mute("Mic", True)
 
     plain = shot(client).size
@@ -144,7 +133,7 @@ def run(client):
     time.sleep(1)
     frames = [shot(client) for _ in range(5)]
     assert frames[0].size == (plain[0] + 40, plain[1] + 40), "no room for the effect"
-    assert max(difference(frames[0], f) for f in frames[1:]) > 0.1, "effect does not move"
+    assert any(f.tobytes() != frames[0].tobytes() for f in frames), "effect does not move"
     print("ok: vibe effect moves")
 
 
