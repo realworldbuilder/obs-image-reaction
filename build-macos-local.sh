@@ -13,7 +13,7 @@ set -euo pipefail
 cd "${0:A:h}"
 
 PLUGIN_NAME="obs-image-reaction-ashmanix"
-PLUGIN_VERSION="1.3.0"
+PLUGIN_VERSION="1.4.0"
 BUNDLE_ID="com.example.${PLUGIN_NAME}"
 OBS_APP="${OBS_APP:-/Applications/OBS.app}"
 ARCH="${ARCH:-$(uname -m)}"

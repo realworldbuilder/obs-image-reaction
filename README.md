@@ -12,14 +12,25 @@ curl -fsSL https://raw.githubusercontent.com/realworldbuilder/obs-image-reaction
 ```
 This downloads the build that matches your OBS version and installs it for the current user. Ready-made builds cover OBS 32 and 33 on Apple Silicon and Intel. For other versions the plugin is built on your Mac, which needs the Xcode Command Line Tools (`xcode-select --install`).
 
-Then:
-1. Restart OBS.
+Then [add it in OBS](#add-it-in-obs).
+
+## Quick Start (Windows)
+With [OBS Studio](https://obsproject.com) 32 or 33 installed, close OBS, open **PowerShell** from the Start menu and run:
+```powershell
+irm https://raw.githubusercontent.com/realworldbuilder/obs-image-reaction/main/install.ps1 | iex
+```
+This downloads the build that matches your OBS version. It does not need administrator rights. OBS for ARM PCs is not supported.
+
+To install by hand instead, download the Windows zip for your OBS version from the [releases page](https://github.com/realworldbuilder/obs-image-reaction/releases/latest) and extract it into `C:\ProgramData\obs-studio\plugins`. To uninstall, delete the `obs-image-reaction-ashmanix` folder there.
+
+## Add It in OBS
+1. Start OBS, or restart it if it was open.
 2. In **Sources**, click **+** and add **Image Reaction**.
 3. Set **Image when silence** and **Image when sound**.
 4. Pick your microphone under **Audio source**.
 5. Adjust **Reaction threshold** until the image only changes when you talk. **Smoothness** reduces flicker.
 
-Run the same command again after updating to a new major version of OBS.
+Run the install command again after updating to a new major version of OBS.
 
 **Making your own character?** The [character guide](docs/character-guide.md) covers how to make matching silent, speaking and blinking images and how to set them up.
 
@@ -44,8 +55,16 @@ cd obs-image-reaction
 ```
 Only the libobs and SIMDe headers are downloaded; OBS itself is not built.
 
-## Other Platforms
-The effects and blinking in this fork have only been built and tested on macOS. The build scripts in `.github/scripts` from the OBS plugin template are still in the repo for Linux and Windows, but they have not been updated or tested here. The original plugin (without effects or blinking) has installers on the [upstream releases page](https://github.com/ashmanix/obs-image-reaction/releases).
+## Build Locally (Windows)
+With Git and Visual Studio 2022 (or its Build Tools) with the C++ workload:
+```powershell
+git clone https://github.com/realworldbuilder/obs-image-reaction.git
+cd obs-image-reaction
+powershell -ExecutionPolicy Bypass -File build-windows-local.ps1
+```
+
+## Linux
+There is no Linux build of this fork. The build scripts in `.github/scripts` from the OBS plugin template are still in the repo, but they have not been updated or tested here. The original plugin (without effects or blinking) has installers on the [upstream releases page](https://github.com/ashmanix/obs-image-reaction/releases).
 
 ## Credits
 Forked from [ashmanix/obs-image-reaction](https://github.com/ashmanix/obs-image-reaction), which is based on [scaledteam/obs-image-reaction](https://github.com/scaledteam/obs-image-reaction). Licensed under GPL-2.0.
